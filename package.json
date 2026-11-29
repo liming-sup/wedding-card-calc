@@ -1,0 +1,11 @@
+{
+  "name": "wedding-card-calc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "은행원 남편이 알려주는 신랑신부 카드 소득공제 계산기 (2026년 귀속)",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 8787"
+  }
+}

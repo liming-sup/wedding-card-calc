@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>신랑신부 카드 소득공제 계산기 | 리밍</title>
+  <meta name="description" content="은행원 남편이 알려주는 신랑신부 카드 소득공제 계산기 — 2026년 귀속 연말정산 기준. 웨딩홀·스드메 잔금, 누구 명의로 어떤 결제수단으로 낼지 비교해요." />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#fbe3e8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <p class="brand">리밍 <span>|</span> @wedding_liming</p>
+    <h1>우리 부부,<br />결혼비용 어디로 결제할까?</h1>
+    <p class="sub">은행원 남편이 알려주는 <b>신랑신부 카드 소득공제 계산기</b></p>
+    <p class="badge">2026년 귀속 연말정산 기준 · 입력값은 이 기기 밖으로 나가지 않아요</p>
+    <div class="hero-actions">
+      <button type="button" class="btn ghost" id="btn-demo">예시 데이터 불러오기</button>
+      <button type="button" class="btn ghost" id="btn-reset">초기화</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- STEP 1 -->
+    <section class="step" id="step1">
+      <div class="step-head">
+        <span class="step-no">STEP 1</span>
+        <h2>신랑·신부 정보</h2>
+      </div>
+      <p class="note">금액은 <b>만 원</b> 단위로 넣어요. (예: 6000 → 6,000만 원)</p>
+      <p class="note warn-soft">💡 카드 사용액은 카드 전체 결제금액이 아니라 <b>소득공제 대상 금액</b>이에요. 앞으로 결제할 웨딩 잔금은 <b>빼고</b> 넣어 주세요.</p>
+      <div class="people" id="people"></div>
+
+      <details class="hometax" id="hometax">
+        <summary>📱 내 카드 사용액, 홈택스에서 확인하는 법</summary>
+        <ol>
+          <li><a href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스(www.hometax.go.kr)</a> 접속</li>
+          <li><b>장려금·연말정산·기부금 → 편리한 연말정산 → 연말정산 미리보기</b></li>
+          <li>2026년 <b>1~9월</b> 카드 사용분을 불러올 수 있어요. <b>10~12월</b> 사용분은 직접 추정해서 더해 주세요.</li>
+          <li>이미 결제한 웨딩 비용이 1~9월 사용액에 들어 있다면, 아래 'STEP 2'에 다시 넣지 마세요(중복).</li>
+        </ol>
+        <p class="tiny">미리보기 서비스 기간: 2026.10.28.~12.18. (정책브리핑 안내 기준)</p>
+      </details>
+
+      <button type="button" class="btn toggle" id="btn-detail" aria-expanded="false">🔍 더 정확하게 계산하기</button>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step" id="step2">
+      <div class="step-head">
+        <span class="step-no">STEP 2</span>
+        <h2>앞으로 결제할 금액</h2>
+      </div>
+      <div id="pay-simple">
+        <label class="big-label" for="amount">앞으로 지불할 웨딩비용은 얼마인가요?</label>
+        <div class="big-input">
+          <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="1,500" aria-describedby="amount-help" />
+          <span>만 원</span>
+        </div>
+        <p class="field-help" id="amount-help"></p>
+        <p class="note">웨딩홀·스드메처럼 <b>2026년 안에</b> 카드·현금영수증으로 결제할 <b>공제대상 일반 결제</b>라고 가정해요. 오늘 기준 2026년 결제는 12월 31일까지예요.</p>
+        <label class="check"><input type="checkbox" id="split-ok" /> 업체에 <b>부부 분할결제</b>가 가능한지 확인했어요</label>
+      </div>
+      <div id="pay-detail" hidden>
+        <p class="note">결제 건을 여러 개 넣을 수 있어요. 업체가 카드·현금영수증을 받는지, 나눠 결제가 되는지 꼭 확인해 주세요.</p>
+        <div id="items"></div>
+        <button type="button" class="btn ghost small" id="btn-add-item">+ 결제 건 추가</button>
+      </div>
+    </section>
+
+    <!-- 결과 -->
+    <section class="step result" id="result" aria-live="polite"></section>
+
+    <section class="step" id="extras" hidden>
+      <div class="step-head"><span class="step-no">더 보기</span><h2>추가 옵션</h2></div>
+      <details class="opt" id="opt-tax">
+        <summary>💸 세금 절감 효과 추정</summary>
+        <div id="tax-box"></div>
+      </details>
+      <details class="opt" id="opt-split">
+        <summary>🤝 부부 분할결제 비교</summary>
+        <div id="split-box"></div>
+      </details>
+      <details class="opt" id="opt-basis">
+        <summary>🧾 상세 계산 근거 보기</summary>
+        <div id="basis-box"></div>
+      </details>
+      <div class="row-actions">
+        <button type="button" class="btn" id="btn-copy">결과 복사하기</button>
+        <button type="button" class="btn ghost" id="btn-reset2">처음부터 다시</button>
+      </div>
+      <p class="toast" id="toast" role="status"></p>
+    </section>
+
+    <section class="step tips">
+      <div class="step-head"><span class="step-no">TIP</span><h2>리밍이 알려주는 절약 팁</h2></div>
+      <ul>
+        <li><b>각자 총급여 25%</b>를 먼저 확인해요. 이걸 넘긴 금액부터 공제가 시작돼요.</li>
+        <li>같은 사람이라면 <b>체크카드·현금영수증(30%)</b>이 신용카드(15%)보다 공제가 같거나 더 커요.</li>
+        <li><b>공제한도</b>를 이미 채운 사람 명의로 결제하면 공제가 늘지 않아요.</li>
+        <li>소득공제만 보지 말고 <b>카드 할인·무이자 할부·포인트 혜택</b>도 같이 비교해요. 할인 금액이 절세 효과보다 클 때도 있어요.</li>
+        <li>맞벌이 부부는 <b>각자 본인 명의</b> 사용액만 본인 공제에 들어가요. 배우자 카드 사용액은 합칠 수 없어요.</li>
+      </ul>
+    </section>
+
+    <section class="step fine">
+      <h3>꼭 알아두세요</h3>
+      <ul>
+        <li>이 계산기는 <b>추가 소득공제 예상액</b>을 보여줘요. 소득공제액은 <b>환급액이 아니에요</b>.</li>
+        <li>부동산 취득비, 세금·공과금, 보험료, 상품권 구입, 증빙 없는 개인 간 현금거래, 사업 관련 비용 등은 공제대상이 아니에요.</li>
+        <li>2027년 이후 결제분은 2027년 귀속 세법이 확정·검증되지 않아 계산에 넣지 않아요.</li>
+        <li>모든 계산은 브라우저 안에서만 해요. 서버 전송·저장·광고 추적이 없어요.</li>
+      </ul>
+      <p class="tiny" id="sources"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>결혼 준비도 똑똑하게, 리밍과 함께 🤍</p>
+    <p class="handle">@wedding_liming</p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
